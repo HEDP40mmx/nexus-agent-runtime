@@ -95,3 +95,10 @@ def test_worker_poll_reconciles_expired_attempts(env):
     attempts = store.db.execute("SELECT attempt_no,status FROM attempts WHERE run_id=? ORDER BY attempt_no",
                                 (run_id,)).fetchall()
     assert [(row[0], row[1]) for row in attempts] == [(1, "abandoned"), (2, "succeeded")]
+
+
+@pytest.mark.parametrize("poll_interval", [0, -1, float("inf"), float("-inf"), float("nan")])
+def test_worker_rejects_invalid_poll_interval(env, poll_interval):
+    store, _, _ = env
+    with pytest.raises(ValueError, match="poll_interval must be finite and positive"):
+        Worker(store, Registry(), poll_interval=poll_interval)

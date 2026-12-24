@@ -1,6 +1,6 @@
 """Single-host worker loop over the durable workflow engine."""
+import math
 import threading
-import time
 from .engine import Engine
 
 
@@ -8,6 +8,8 @@ class Worker:
     def __init__(self, store, registry, *, poll_interval=0.1, lease_ms=30_000,
                  heartbeat_interval_ms=None, execution_profile="trusted",
                  resource_limits=None):
+        if not math.isfinite(poll_interval) or poll_interval <= 0:
+            raise ValueError("poll_interval must be finite and positive")
         self.engine = Engine(store, registry, lease_ms=lease_ms,
                              heartbeat_interval_ms=heartbeat_interval_ms,
                              execution_profile=execution_profile,
